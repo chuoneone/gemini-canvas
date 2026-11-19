@@ -55,6 +55,27 @@ const IMAGE_MODEL = "gemini-3.1-flash-image-preview";
 - 載入狀態：呼叫期間 disable 按鈕、顯示 spinner、錯誤顯示在畫面上（不要只 `console.error`）。
 - 多階段生成（例如先出題、再出摘要）用多個獨立的 `generatePassN_…` 函式，各自帶 schema。
 
+## 固定圖片：轉成 base64 寫進檔案
+
+Canvas 只吃一個 HTML 檔，沒地方放圖檔，也讀不到使用者電腦的檔案。工具要用到固定的圖（角色、背景、圖示、範例圖）時，**把圖轉成 base64 data URI 直接寫進 HTML**，不要連外部圖床（網址會失效、可能被擋）。這樣貼進 Canvas、別人建立副本、下載成獨立網頁時，圖都跟著走。
+
+1. 先壓小：轉成 **webp**，縮到實際顯示尺寸（約 2 倍顯示寬即可），單張盡量在 30 KB 以內。
+2. 用腳本轉換，不要手貼長字串。所有圖集中放進一個常數，放在獨立的 `<script>` 最前面，程式只用鍵名取圖：
+   ```python
+   import base64, json, pathlib
+   imgs = {p.stem: "data:image/webp;base64," + base64.b64encode(p.read_bytes()).decode()
+           for p in sorted(pathlib.Path("images").glob("*.webp"))}
+   js = "const IMAGES = " + json.dumps(imgs) + ";"
+   ```
+   ```js
+   imgEl.src = IMAGES.dog;                                   // <img>
+   el.style.backgroundImage = `url(${IMAGES.bg})`;           // 背景
+   ```
+3. 原始圖與轉換腳本留在工作區（例如 `assets/`、`build.py`），之後換圖重跑腳本即可，不要只留下內嵌後的成品。
+4. 要「下載成獨立網頁」時，產生的 HTML 也從同一個 `IMAGES` 取圖，下載檔同樣不缺圖。
+5. 限制：base64 約比原檔大 1/3。十幾張小圖（總共數百 KB）沒問題；大量照片或總量超過約 1 MB 時，貼進 Canvas 會變慢甚至超過長度，改用 AI 生圖（`IMAGE_MODEL`）或請使用者上傳。
+6. 驗證：本機開檔確認每張圖都有顯示（`[...document.images].every(i => i.naturalWidth > 0)`），並回報檔案大小。參考量：11 張 webp 約 320 KB，整份約 390 KB。
+
 ## 輸出：列印與 Word
 
 - **列印一律用「Blob 開新分頁」**：Canvas 在 iframe 裡執行，直接呼叫 `window.print()` 或按 Ctrl+P 都印不出正確內容。做法（範例見 `references/template.html` 的 `buildPrintHtml`／`openPrintWindow`）：
