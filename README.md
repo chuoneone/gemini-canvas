@@ -50,3 +50,11 @@ references/quiz-tool-pattern.md  # 出題／學習單工具的標準做法
 
 - AI 在本機無法呼叫 Gemini API，也沒有 Canvas 注入的變數，**AI 回傳內容與 Firebase 需貼回 Canvas 實測**。
 - 預設模型為 preview 型號，可能過期；遇 404 先檢查檔案開頭的 `TEXT_MODEL`／`IMAGE_MODEL`。
+
+## 授權
+
+僅供教學使用。老師可以免費用來備課、上課，也可以依教學需要調整。
+
+其他情形（例如參加比賽、公開改作、商業使用），請先來信取得同意：spedmix2025@gmail.com
+
+詳見 [LICENSE](LICENSE) 與[使用條款](https://spedmix.com/terms)。
